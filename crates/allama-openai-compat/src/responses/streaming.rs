@@ -409,7 +409,7 @@ impl SseState {
                 self.flags.tool_calls = true;
                 let mut start = StreamEvent::tool_call_start(index, call_id, name);
                 if let StreamEvent::BlockStart { provider_data, .. } = &mut start {
-                    *provider_data = decode::item_id_data(string(&item, "id"), &self.namespace);
+                    *provider_data = decode::function_call_data(&item, &self.namespace);
                 }
                 out.push(Ok(start));
                 let arguments = string(&item, "arguments").unwrap_or_default();

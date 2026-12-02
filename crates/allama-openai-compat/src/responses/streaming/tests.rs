@@ -256,6 +256,36 @@ async fn items_without_deltas_are_reconciled_on_done() {
     assert_eq!(response.finish_reason, Some(FinishReason::ToolCalls));
 }
 
+/// A streamed function call keeps the namespace it names, like a unary one.
+#[tokio::test]
+async fn streamed_function_calls_keep_their_namespace() {
+    let item = json!({"type": "function_call", "id": "fc_1", "call_id": "call_1",
+                      "name": "get_customer", "namespace": "crm", "arguments": "{}"});
+    let events = run(&[
+        created(),
+        json!({"type": "response.output_item.added", "output_index": 0, "item": item}),
+        json!({"type": "response.output_item.done", "output_index": 0, "item": item}),
+        completed("completed", json!({})),
+    ])
+    .await;
+    let response = collect(&events).unwrap();
+    let decoded = decode::decode_item(
+        &item,
+        crate::responses::decode::TEST_ORIGIN,
+        &mut Vec::new(),
+    )
+    .unwrap();
+    assert_eq!(response.content, decoded);
+    assert_eq!(
+        response
+            .first_tool_call()
+            .unwrap()
+            .provider_data
+            .get_raw(TEST_NAMESPACE, crate::TOOL_NAMESPACE_KEY),
+        Some(&json!("crm"))
+    );
+}
+
 #[tokio::test]
 async fn hosted_tool_items_become_provider_tool_blocks() {
     let item = json!({"type": "web_search_call", "id": "ws_1", "status": "completed", "action": {"type": "search", "query": "rust"}});

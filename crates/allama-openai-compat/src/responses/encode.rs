@@ -1206,6 +1206,11 @@ fn function_call(call: &ToolCall, namespace: &str, quirks: &ResponsesQuirks) -> 
             .map(str::to_owned),
         call_id: quirks.tool_call_id_format.conform(&call.id).into_owned(),
         name: call.name.clone(),
+        namespace: call
+            .provider_data
+            .get_raw(namespace, crate::TOOL_NAMESPACE_KEY)
+            .and_then(Value::as_str)
+            .map(str::to_owned),
         // Verbatim: the API accepts any string (verified live), so malformed
         // arguments are replayed as the model produced them.
         arguments: call.arguments.clone(),

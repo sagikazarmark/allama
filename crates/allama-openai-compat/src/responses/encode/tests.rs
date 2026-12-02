@@ -629,6 +629,78 @@ fn client_tool_outputs_are_input_items() {
     }
 }
 
+/// A client-mode tool search is answered by a `tool_search_output` input
+/// item of its own, not by content of the user message that carries it.
+#[test]
+fn a_tool_search_answer_is_a_top_level_item() {
+    let other = |type_name: &str, data: Value| {
+        OtherContent::new(type_name, serde_json::from_value(data).unwrap())
+            .with_origin(TEST_NAMESPACE)
+    };
+    let tools = json!([{"type": "function", "name": "get_eta", "description": "ETA.",
+                        "defer_loading": true, "parameters": {"type": "object"}}]);
+    let request = ChatRequest::new("gpt-5.4").extend_messages([
+        Message::user("Where is my parcel?"),
+        Message::assistant_blocks(vec![ContentBlock::Other(other(
+            "tool_search_call",
+            json!({"id": "ts_1", "execution": "client", "call_id": "call_1",
+                   "status": "completed", "arguments": {"goal": "shipping"}}),
+        ))]),
+        Message::user_parts(vec![
+            ContentPart::Other(other(
+                "tool_search_output",
+                json!({"execution": "client", "call_id": "call_1", "status": "completed",
+                       "tools": tools}),
+            )),
+            ContentPart::text("Go on."),
+        ]),
+    ]);
+    let (body, warnings) = encode(&request);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(
+        body["input"],
+        json!([
+            {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Where is my parcel?"}]},
+            {"type": "tool_search_call", "id": "ts_1", "execution": "client", "call_id": "call_1",
+             "status": "completed", "arguments": {"goal": "shipping"}},
+            {"type": "tool_search_output", "execution": "client", "call_id": "call_1",
+             "status": "completed", "tools": tools},
+            {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Go on."}]}
+        ])
+    );
+}
+
+/// A call to a namespaced function is replayed with its namespace, and a
+/// call without one sends none.
+#[test]
+fn a_function_call_replays_its_namespace() {
+    let namespaced = ToolCall::new("call_1", "get_customer", "{}").with_provider_data(own(&[
+        ("item_id", json!("fc_1")),
+        (crate::TOOL_NAMESPACE_KEY, json!("crm")),
+    ]));
+    let request = ChatRequest::new("gpt-5.4").extend_messages([
+        Message::user("Who is A1?"),
+        Message::assistant_blocks(vec![
+            namespaced.into(),
+            ContentBlock::tool_call("call_2", "f", "{}"),
+        ]),
+        Message::tool_result("call_1", "get_customer", "Ada"),
+        Message::tool_result("call_2", "f", "ok"),
+    ]);
+    let (body, warnings) = encode(&request);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(
+        body["input"][1],
+        json!({"type": "function_call", "id": "fc_1", "call_id": "call_1",
+               "name": "get_customer", "namespace": "crm", "arguments": "{}"})
+    );
+    assert!(
+        body["input"][2].get("namespace").is_none(),
+        "{}",
+        body["input"][2]
+    );
+}
+
 /// Server-side continuation keeps the call on the server: a request whose
 /// messages hold only the answer sends it.
 #[test]

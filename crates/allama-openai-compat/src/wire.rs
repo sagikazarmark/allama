@@ -254,7 +254,14 @@ pub(crate) struct ApiToolCall {
 /// Responses decoder writes to a tool call's provider data under the shared
 /// namespace: neither is an unmodeled field to replay.
 const TOOL_CALL_FIELDS: &[&str] = &[
-    "custom", "function", "id", "index", "item_id", "status", "type",
+    "custom",
+    "function",
+    "id",
+    "index",
+    "item_id",
+    crate::TOOL_NAMESPACE_KEY,
+    "status",
+    "type",
 ];
 
 fn function_type() -> String {
@@ -3101,6 +3108,29 @@ mod tests {
                 "demo"
             )
             .is_err()
+        );
+    }
+
+    /// A Responses function call's item id and namespace are Responses
+    /// replay state in the shared `openai` namespace, not unmodeled Chat
+    /// Completions tool call fields: they are not sent.
+    #[test]
+    fn responses_call_state_is_not_replayed_as_tool_call_fields() {
+        let call = ToolCall::new("call_1", "search", "{}").with_provider_data(
+            ProviderData::new()
+                .with_raw("openai", "item_id", json!("fc_1"))
+                .with_raw("openai", crate::TOOL_NAMESPACE_KEY, json!("crm")),
+        );
+        let request = ChatRequest::new("m").extend_messages([
+            Message::user("q"),
+            Message::assistant_blocks(vec![call.into()]),
+            Message::tool_result("call_1", "search", "r"),
+        ]);
+        let (body, warnings) = convert(&request, &CompatQuirks::openai());
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert_eq!(
+            body["messages"][1]["tool_calls"][0],
+            json!({"id": "call_1", "type": "function", "function": {"name": "search", "arguments": "{}"}})
         );
     }
 
