@@ -494,7 +494,8 @@ const CALL_TYPES: &[&str] = &[
     MCP_APPROVAL_REQUEST,
 ];
 
-/// The answers to [`CALL_TYPES`], sent as top-level input items.
+/// The answers to client-executed calls, sent as top-level input items:
+/// those of [`CALL_TYPES`], and [`TOOL_SEARCH_OUTPUT`].
 const OUTPUT_TYPES: &[&str] = &[
     CUSTOM_OUTPUT,
     LOCAL_SHELL_OUTPUT,
@@ -502,7 +503,15 @@ const OUTPUT_TYPES: &[&str] = &[
     "computer_call_output",
     "apply_patch_call_output",
     MCP_APPROVAL_RESPONSE,
+    TOOL_SEARCH_OUTPUT,
 ];
+
+/// The answer to a client-mode tool search (`tool_search_call` with
+/// `execution: "client"`): the tools it loads.
+///
+/// Its call is not in [`CALL_TYPES`]: hosted searches arrive as the same
+/// item type, and must not be reported as waiting for an answer.
+const TOOL_SEARCH_OUTPUT: &str = "tool_search_output";
 
 /// The client tool calls a request holds that an encoder does not replay.
 /// Their answers are dropped with them, so a provider never receives an

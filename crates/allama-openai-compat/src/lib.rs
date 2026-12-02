@@ -99,6 +99,34 @@ mod wire;
 /// ```
 pub const PARTICIPANT_NAME_KEY: &str = "name";
 
+/// The key, in an endpoint's own namespace of a [`ToolCall`]'s provider
+/// data, of the `namespace` a Responses API function call names: the
+/// `{"type": "namespace", …}` tool group the function was declared in.
+///
+/// The Responses decoder records it and replay sends it back, so a call to a
+/// namespaced function (for example one loaded by tool search) stays
+/// addressed to it. Namespaces exist only in the Responses API, so the name
+/// is provider data, not part of [`ToolCall`]; read it to dispatch a call
+/// when two namespaces declare functions of the same name. The value is
+/// recorded as the endpoint sent it, which may name the function itself for
+/// a function declared outside any namespace.
+///
+/// ```
+/// use allama::{ProviderData, ToolCall};
+/// use allama_openai_compat::TOOL_NAMESPACE_KEY;
+///
+/// let call = ToolCall::new("call_1", "search", "{}")
+///     .with_provider_data(ProviderData::new().with_raw("openai", TOOL_NAMESPACE_KEY, "crm".into()));
+/// let namespace = call
+///     .provider_data
+///     .get_raw("openai", TOOL_NAMESPACE_KEY)
+///     .and_then(|value| value.as_str());
+/// assert_eq!(namespace, Some("crm"));
+/// ```
+///
+/// [`ToolCall`]: allama::ToolCall
+pub const TOOL_NAMESPACE_KEY: &str = "namespace";
+
 pub use client_tools::{
     ClientToolCall, CustomToolCall, LocalShellCall, McpApprovalRequest, ShellCall,
     ShellCommandOutput, ShellOutcome,

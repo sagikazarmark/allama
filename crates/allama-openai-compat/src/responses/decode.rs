@@ -166,7 +166,7 @@ pub(crate) fn decode_item(
             let arguments = string_field(item, "arguments").unwrap_or_default();
             vec![ContentBlock::ToolCall(
                 ToolCall::new(call_id, name, arguments)
-                    .with_provider_data(item_id_data(string_field(item, "id"), ns)),
+                    .with_provider_data(function_call_data(item, ns)),
             )]
         }
         "reasoning" => {
@@ -218,6 +218,22 @@ pub(crate) fn item_id_data(item_id: Option<String>, namespace: &str) -> Provider
     let mut data = ProviderData::new();
     if let Some(id) = item_id {
         data.insert_raw(namespace, "item_id", Value::String(id));
+    }
+    data
+}
+
+/// Function call provider data: the output item id, and the `namespace`
+/// the function was declared in
+/// ([`TOOL_NAMESPACE_KEY`](crate::TOOL_NAMESPACE_KEY)), which replay must
+/// send back.
+pub(crate) fn function_call_data(item: &ExtraMap, namespace: &str) -> ProviderData {
+    let mut data = item_id_data(string_field(item, "id"), namespace);
+    if let Some(tool_namespace) = string_field(item, "namespace").filter(|n| !n.is_empty()) {
+        data.insert_raw(
+            namespace,
+            crate::TOOL_NAMESPACE_KEY,
+            Value::String(tool_namespace),
+        );
     }
     data
 }
@@ -619,6 +635,40 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    /// A function call keeps its item id and the namespace it names, for
+    /// replay; an empty namespace is not recorded.
+    #[test]
+    fn function_calls_keep_their_namespace() {
+        let decode = |item: serde_json::Value| {
+            let blocks = decode_item(&item, TEST_ORIGIN, &mut Vec::new()).unwrap();
+            let [ContentBlock::ToolCall(call)] = blocks.as_slice() else {
+                panic!("expected one tool call: {blocks:?}");
+            };
+            call.clone()
+        };
+        let call = decode(
+            json!({"type": "function_call", "id": "fc_1", "call_id": "call_1",
+                                 "name": "get_customer", "namespace": "crm", "arguments": "{}"}),
+        );
+        assert_eq!(call.name, "get_customer");
+        assert_eq!(
+            call.provider_data
+                .get_raw(TEST_NAMESPACE, crate::TOOL_NAMESPACE_KEY),
+            Some(&json!("crm"))
+        );
+        assert_eq!(
+            call.provider_data.get_raw(TEST_NAMESPACE, "item_id"),
+            Some(&json!("fc_1"))
+        );
+        for namespace in [json!(""), json!(null)] {
+            let call = decode(
+                json!({"type": "function_call", "call_id": "call_1", "name": "f",
+                                     "namespace": namespace, "arguments": "{}"}),
+            );
+            assert!(call.provider_data.is_empty(), "{namespace}");
+        }
     }
 
     #[test]

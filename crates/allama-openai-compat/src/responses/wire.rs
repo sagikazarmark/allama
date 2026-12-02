@@ -102,6 +102,9 @@ pub(crate) enum KnownItem {
         id: Option<String>,
         call_id: String,
         name: String,
+        /// The namespace the function was declared in, as decoded.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        namespace: Option<String>,
         arguments: String,
         /// `Some(Value::Null)` sends `"status": null`
         /// ([`ResponsesQuirks::function_call_status_null`](crate::ResponsesQuirks::function_call_status_null)).

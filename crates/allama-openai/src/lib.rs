@@ -104,7 +104,7 @@ pub mod responses;
 pub use allama_openai_compat::{
     ChatModelRules, ClientToolCall, CustomToolCall, LocalShellCall, McpApprovalRequest,
     ResponsesModelRules, SamplingSupport, ShellCall, ShellCommandOutput, ShellOutcome,
-    StreamPosition, StreamTimeouts, SystemOptions, SystemRole, ToolCallSupport,
+    StreamPosition, StreamTimeouts, SystemOptions, SystemRole, TOOL_NAMESPACE_KEY, ToolCallSupport,
 };
 pub use options::{ChatRequestOptions, EmbeddingRequestOptions};
 pub use responses::{ResponsesProvider, ResponsesProviderBuilder, ResponsesRequestOptions};

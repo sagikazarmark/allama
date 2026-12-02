@@ -118,10 +118,14 @@ pub struct ResponsesRequestOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_choice: Option<serde_json::Value>,
     /// Hosted tool definitions the endpoint offers, sent after the function
-    /// tools. Their calls come back as
+    /// tools. Calls of web search, file search, code interpreter, image
+    /// generation and remote MCP come back as
     /// [`ProviderToolCall`](allama::ProviderToolCall) and
     /// [`ProviderToolResult`](allama::ProviderToolResult) blocks with the
-    /// endpoint's namespace as origin and are replayed as the original items.
+    /// endpoint's namespace as origin; items of other hosted tools (such as
+    /// `tool_search_call` and `tool_search_output`) come back as
+    /// [`Other`](allama::ContentBlock::Other) content with that origin. Both
+    /// are replayed as the original items.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hosted_tools: Vec<ExtraMap>,
     /// Definitions of tools the client runs that are not function tools
