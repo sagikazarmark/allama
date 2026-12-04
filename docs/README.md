@@ -63,6 +63,7 @@ Runnable examples are in [`crates/allama/examples`](../crates/allama/examples)
 | [0018](decisions/0018-extraction-models.md) | Extraction models are a sibling trait, unstable until a second provider; chat extraction takes its name |
 | [0019](decisions/0019-http-vocabulary.md) | The transport seam speaks the `http` crate's vocabulary |
 | [0020](decisions/0020-tower-services-as-transports.md) | A `tower` service is a transport through an adapter that keeps the seam's guarantees |
+| [0021](decisions/0021-deferred-tools-and-tool-search.md) | Deferral and hosted tool search are portable; client-run search answers stay provider-specific (proposed) |
 
 ## Research notes
 
