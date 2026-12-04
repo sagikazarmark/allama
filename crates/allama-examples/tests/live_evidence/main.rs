@@ -2,17 +2,19 @@
 //!
 //! These checks record how the real provider APIs behave, as evidence for
 //! later decisions: the schema dialects, the Azure parallel tool call rule,
-//! the Chat Completions custom tool stream, and the rate-limit headers the
-//! retry policy reads. They assert nothing about the API's answer (only
-//! that a request could be sent at all); each prints what it observed and,
-//! when `ALLAMA_EVIDENCE_DIR` is set, writes it to
+//! the Chat Completions custom tool stream, the rate-limit headers the
+//! retry policy reads, and tool search. They assert nothing about the API's
+//! answer (only that a request could be sent at all); each prints what it
+//! observed and, when `ALLAMA_EVIDENCE_DIR` is set, writes it to
 //! `$ALLAMA_EVIDENCE_DIR/<check>/<case>.json`.
 //!
 //! Most checks send hand-written requests through `allama-http`'s `reqwest`
 //! transport, not through an adapter: the question is what the API does
 //! with a construct, and an adapter would rewrite it first. Where the
 //! question is about what allama sends, the case also runs the bundled
-//! strict dialect and sends its output (the `allama` variants).
+//! strict dialect and sends its output (the `allama` variants). The tool
+//! search checks run through the adapters, because their questions are
+//! about what allama sends and replays.
 //!
 //! Every check is `#[ignore]`d and none runs in CI, including the scheduled
 //! e2e run. They spend real tokens, and the rate-limit checks deliberately
@@ -32,6 +34,7 @@
 //! | `anthropic_` | numeric `format`s, nested optional property counting, a `$ref` with siblings before and after the merge | `ANTHROPIC_API_KEY`; `ANTHROPIC_MODEL` (default `claude-haiku-4-5-20251001`) |
 //! | `custom_tool_` | the Chat Completions custom tool call, unary and streamed, as sent on the wire | `OPENAI_API_KEY`; `OPENAI_REASONING_MODEL` (default `gpt-5-nano`) |
 //! | `rate_limit_` | real 429/529 headers (`retry-after`, `retry-after-ms`, `x-should-retry`) from OpenAI and Anthropic | the OpenAI and Anthropic variables above; `ALLAMA_EVIDENCE_BURST` (default 300 requests) and `ALLAMA_EVIDENCE_CONCURRENCY` (default 50) |
+//! | `tool_search_` | tool search and deferred tools through the adapters: OpenAI hosted search pairing, stateless replay and stream; OpenAI client-run search; Anthropic hosted search and `tool_reference` answers mixed with text; a forced or never-loaded deferred tool; failover from Anthropic to OpenAI (`tool_search_openai_`, `tool_search_anthropic_`, `tool_search_failover_`) | `OPENAI_API_KEY`, `OPENAI_TOOL_SEARCH_MODEL` (default `gpt-5.4`); `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-haiku-4-5-20251001`); the failover check needs both |
 //!
 //! Three more live evidence checks run through the adapters and live with their
 //! provider's e2e tests, which run weekly:
@@ -58,6 +61,7 @@ mod custom_tools;
 mod gemini;
 mod openai;
 mod rate_limits;
+mod tool_search;
 
 use std::path::PathBuf;
 use std::time::Duration;
