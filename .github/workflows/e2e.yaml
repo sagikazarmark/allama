@@ -105,7 +105,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -137,7 +137,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -169,7 +169,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -209,7 +209,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -249,7 +249,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -282,7 +282,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -333,7 +333,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -380,7 +380,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
@@ -424,7 +424,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           # Leaves out the services the shell runs locally.
           profile: ci
